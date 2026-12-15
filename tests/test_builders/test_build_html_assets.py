@@ -13,6 +13,8 @@ from sphinx.builders.html._assets import _file_checksum
 from sphinx.errors import ThemeError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from sphinx.testing.util import SphinxTestApp
 
 
@@ -203,3 +205,43 @@ def test_extension_static_dir_registry(app: SphinxTestApp) -> None:
     # Verify the static dir is registered
     assert len(app.registry.static_dirs) == 1
     assert app.registry.static_dirs[0].name == 'static'
+
+
+def test_translations_js_incremental(
+    make_app: Callable[..., SphinxTestApp], tmp_path: Path
+) -> None:
+    """Adding/removing ``sphinx.js`` must invalidate existing HTML pages."""
+    srcdir = tmp_path / 'src'
+    srcdir.mkdir()
+    (srcdir / 'conf.py').write_text("project = 'Demo'\n", encoding='utf8')
+    (srcdir / 'index.rst').write_text('Demo\n====\n\nHello.\n', encoding='utf8')
+    builddir = tmp_path / 'build'
+    outdir = builddir / 'html'
+    confoverrides = {
+        'language': 'en',
+        'locale_dirs': [str(srcdir / 'locales')],
+    }
+
+    def build() -> str:
+        app = make_app(
+            'html',
+            srcdir=srcdir,
+            builddir=builddir,
+            confoverrides=confoverrides,
+        )
+        app.build()
+        return (outdir / 'index.html').read_text(encoding='utf8')
+
+    assert 'translations.js' not in build()
+
+    js_file = srcdir / 'locales' / 'en' / 'LC_MESSAGES' / 'sphinx.js'
+    js_file.parent.mkdir(parents=True)
+    js_file.write_text(
+        'Documentation.addTranslations({"locale": "en", "messages": {}, '
+        '"plural_expr": "(n != 1)"});',
+        encoding='utf8',
+    )
+    assert '_static/translations.js' in build()
+
+    js_file.unlink()
+    assert 'translations.js' not in build()

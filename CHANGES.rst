@@ -31,6 +31,9 @@ Bugs fixed
 * #3705: LaTeX: Place figure reference anchors above images in
   topics and sidebars.
   Patch by akoroderdeniteenfeld-sudo
+* #14958: HTML: rebuild pages when a ``translations.js`` file
+  is added to or removed from the locale directories.
+  Patch by Naman Kumar Chotia
 
 Testing
 -------

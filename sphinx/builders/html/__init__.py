@@ -186,7 +186,12 @@ class StandaloneHTMLBuilder(Builder):
         self.use_index = self.get_builder_config('use_index', 'html')
 
     def create_build_info(self) -> BuildInfo:
-        return BuildInfo(self.config, self.tags, frozenset({'html'}))
+        return BuildInfo(
+            self.config,
+            self.tags,
+            frozenset({'html'}),
+            extra={'translations_js': self._get_translations_js() is not None},
+        )
 
     def _get_translations_js(self) -> Path | None:
         for dir_ in self.config.locale_dirs:

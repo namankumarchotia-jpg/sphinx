@@ -174,7 +174,12 @@ class EpubBuilder(StandaloneHTMLBuilder):
         self.refnodes: list[dict[str, Any]] = []
 
     def create_build_info(self) -> BuildInfo:
-        return BuildInfo(self.config, self.tags, frozenset({'html', 'epub'}))
+        return BuildInfo(
+            self.config,
+            self.tags,
+            frozenset({'html', 'epub'}),
+            extra={'translations_js': self._get_translations_js() is not None},
+        )
 
     def get_theme_config(self) -> tuple[str, dict[str, str | int | bool]]:
         return self.config.epub_theme, self.config.epub_theme_options

@@ -8,7 +8,7 @@ from sphinx.locale import __
 from sphinx.util._serialise import stable_hash
 
 if TYPE_CHECKING:
-    from collections.abc import Set
+    from collections.abc import Mapping, Set
     from pathlib import Path
 
     from sphinx.config import Config, _ConfigRebuild
@@ -49,12 +49,15 @@ class BuildInfo:
         config: Config | None = None,
         tags: Tags | None = None,
         config_categories: Set[_ConfigRebuild] = frozenset(),
+        extra: Mapping[str, object] | None = None,
     ) -> None:
         self.config_hash = ''
         self.tags_hash = ''
 
         if config:
             values = {c.name: c.value for c in config.filter(config_categories)}
+            if extra:
+                values.update(extra)
             self.config_hash = stable_hash(values)
 
         if tags:
